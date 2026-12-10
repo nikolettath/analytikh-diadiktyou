@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SafeExit — Native iOS Mobile App Mockup</title>
+    <title>SafeExit V2 — Native iOS Mobile App Mockup</title>
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <!-- Font Awesome Icons -->
@@ -13,6 +13,7 @@
 
     <style>
         * { -webkit-tap-highlight-color: transparent; user-select: none; }
+        input, textarea { user-select: text; }
         body {
             font-family: -apple-system, BlinkMacSystemFont, 'Inter', sans-serif;
             background: radial-gradient(circle at 50% 20%, #1e293b 0%, #090d16 65%, #05070c 100%);
@@ -20,7 +21,7 @@
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
-        
+
         /* Realistic iPhone Frame */
         .iphone-frame {
             width: 392px; height: 848px; border-radius: 56px; padding: 12px;
@@ -32,11 +33,16 @@
             width: 100%; height: 100%; border-radius: 45px; overflow: hidden;
             position: relative; background: #f2f4f8; display: flex; flex-direction: column;
         }
-        
-        .ios-spring { animation: iosSlideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+        .ios-spring { animation: iosSlideUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
         @keyframes iosSlideUp {
             from { opacity: 0; transform: translateY(10px); }
             to { opacity: 1; transform: translateY(0); }
+        }
+        .ios-fade { animation: iosFadeIn 0.2s ease-out forwards; }
+        @keyframes iosFadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
         }
         .tap-scale:active { transform: scale(0.96); }
 
@@ -54,12 +60,12 @@
         <!-- ========================================== -->
         <!-- DYNAMIC ISLAND & STATUS BAR -->
         <!-- ========================================== -->
-        <header id="ios-status-bar" class="bg-white/90 backdrop-blur-md px-6 pt-3 pb-2 flex items-center justify-between text-slate-900 shrink-0 z-30">
+        <header id="ios-status-bar" class="bg-white/95 backdrop-blur-md px-6 pt-3 pb-2 flex items-center justify-between text-slate-900 shrink-0 z-30">
             <span class="text-[13px] font-bold w-14">09:41</span>
-            <div onclick="toggleCamouflage(true)" class="w-[116px] h-[30px] bg-black rounded-full flex items-center justify-between px-3 cursor-pointer shadow-inner" title="Πατήστε για Καμουφλάζ">
+            <div onclick="toggleCamouflage(true)" class="w-[116px] h-[30px] bg-black rounded-full flex items-center justify-center px-3 cursor-pointer shadow-inner tap-scale" title="Άμεση εναλλαγή οθόνης">
                 <div class="flex items-center gap-1.5">
                     <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
-                    <span class="text-[9px] font-bold text-emerald-400">INCOGNITO</span>
+                    <span class="text-[9px] font-bold text-emerald-400 tracking-wide">INCOGNITO</span>
                 </div>
             </div>
             <div class="flex items-center justify-end gap-1.5 w-14 text-xs">
@@ -69,138 +75,223 @@
         </header>
 
         <!-- ========================================== -->
-        <!-- APP HEADER (SAFE EXIT) -->
+        <!-- APP HEADER (SAFEEXIT — DISCREET CONTROLS) -->
         <!-- ========================================== -->
-        <div id="native-app-header" class="bg-white/90 backdrop-blur-md border-b border-slate-200 px-4 py-3 flex items-center justify-between z-20 transition-all duration-300">
-            <div class="flex items-center gap-2.5">
-                <div class="w-9 h-9 rounded-2xl bg-teal-700 text-white flex items-center justify-center">
-                    <i class="fa-solid fa-shield-heart"></i>
+        <div id="native-app-header" class="bg-white/95 backdrop-blur-md border-b border-slate-200 px-3.5 py-2.5 flex items-center justify-between z-20 transition-all duration-300 shrink-0">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 rounded-2xl bg-teal-700 text-white flex items-center justify-center shadow-sm">
+                    <i class="fa-solid fa-shield-heart text-sm"></i>
                 </div>
                 <div>
-                    <h1 class="text-[15px] font-black text-slate-900 leading-none">SafeExit</h1>
-                    <p class="text-[10px] text-slate-500 font-medium mt-1">Ασφαλής Διαφυγή</p>
+                    <h1 class="text-[14px] font-black text-slate-900 leading-none">SafeExit</h1>
+                    <p class="text-[10px] text-slate-500 font-medium mt-0.5">Ανώνυμη Υποστήριξη</p>
                 </div>
             </div>
-            <button onclick="toggleCamouflage(true)" class="bg-rose-600 active:bg-rose-700 text-white px-3 py-1.5 rounded-full shadow-md flex items-center gap-1.5 tap-scale">
-                <i class="fa-solid fa-mask text-[10px]"></i>
-                <span class="text-[11px] font-extrabold">ΚΑΛΥΨΗ (ESC)</span>
-            </button>
+
+            <div class="flex items-center gap-1.5">
+                <!-- Discreet Info / Help Button -->
+                <button onclick="openInfoModal()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center tap-scale transition" title="Οδηγίες & Επιστροφή από Κάλυψη" aria-label="Πληροφορίες χρήσης">
+                    <i class="fa-solid fa-circle-info text-xs"></i>
+                </button>
+                <!-- Clear Session (Privacy Wipe) Button -->
+                <button onclick="clearSession()" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-rose-50 hover:text-rose-600 text-slate-600 flex items-center justify-center tap-scale transition" title="Άμεση εκκαθάριση συνεδρίας" aria-label="Εκκαθάριση δεδομένων">
+                    <i class="fa-solid fa-eraser text-xs"></i>
+                </button>
+                <!-- Instant Camouflage Button -->
+                <button onclick="toggleCamouflage(true)" class="bg-rose-600 active:bg-rose-700 text-white px-2.5 py-1.5 rounded-full shadow-md flex items-center gap-1 tap-scale">
+                    <i class="fa-solid fa-mask text-[10px]"></i>
+                    <span class="text-[10px] font-extrabold tracking-tight">ΚΑΛΥΨΗ</span>
+                </button>
+            </div>
         </div>
 
         <!-- ========================================== -->
-        <!-- MAIN CONTENT TABS -->
+        <!-- MAIN CONTENT VIEWPORT -->
         <!-- ========================================== -->
         <div id="native-viewport" class="flex-1 overflow-y-auto no-scrollbar relative bg-[#f2f4f8]">
-            
+
             <!-- TAB 1: TRIAGE / ΑΞΙΟΛΟΓΗΣΗ -->
-            <section id="tab-triage" class="p-4 space-y-4 ios-spring">
-                <div class="mb-2">
-                    <h2 class="text-base font-black text-slate-900">Αξιολόγηση</h2>
-                    <p class="text-xs text-slate-500">Προσαρμόζουμε το σχέδιο στις δικές σας ανάγκες.</p>
+            <section id="tab-triage" class="p-4 space-y-3 ios-spring">
+                <div class="flex items-start justify-between gap-2">
+                    <div>
+                        <h2 class="text-base font-black text-slate-900">Αξιολόγηση</h2>
+                        <p class="text-[11px] text-slate-500">Σύντομες ερωτήσεις για εξατομικευμένες επιλογές.</p>
+                    </div>
+                    <button id="triage-restart-chip" onclick="resetTriageFlow()" class="hidden text-[10px] font-bold text-teal-700 bg-teal-50 border border-teal-200 px-2.5 py-1 rounded-full tap-scale">
+                        <i class="fa-solid fa-rotate-left mr-1"></i>Αρχή
+                    </button>
                 </div>
 
+                <!-- Wizard Card -->
                 <div class="bg-white rounded-3xl p-4 shadow-sm border border-slate-200">
-                    <div class="flex items-center justify-between mb-4">
-                        <span id="wizard-step-counter" class="text-xs font-bold text-teal-700 bg-teal-50 px-2 py-1 rounded-full">Βήμα 1/3</span>
+                    <div class="flex items-center justify-between mb-2">
+                        <span id="wizard-step-counter" class="text-[11px] font-bold text-teal-700 bg-teal-50 px-2.5 py-1 rounded-full">Βήμα 1 από 4</span>
+                        <span id="wizard-optional-tag" class="hidden text-[10px] font-semibold text-slate-400">Προαιρετικό</span>
                     </div>
-                    <div id="wizard-question-container" class="space-y-2"></div>
+
+                    <!-- Progress Bar -->
+                    <div class="w-full h-1.5 bg-slate-100 rounded-full overflow-hidden mb-4">
+                        <div id="wizard-progress-bar" class="h-full bg-teal-600 rounded-full transition-all duration-300" style="width: 25%"></div>
+                    </div>
+
+                    <div id="wizard-question-container" class="space-y-2.5"></div>
+
+                    <!-- Wizard Footer Controls (Back Button) -->
+                    <div id="wizard-footer" class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between">
+                        <button id="wizard-back-btn" onclick="prevStep()" class="hidden text-xs font-bold text-slate-600 hover:text-slate-900 flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl hover:bg-slate-100 tap-scale transition">
+                            <i class="fa-solid fa-arrow-left text-[11px]"></i> Πίσω
+                        </button>
+                        <span id="wizard-privacy-note" class="text-[10px] text-slate-400 flex items-center gap-1 ml-auto">
+                            <i class="fa-solid fa-lock text-[9px] text-emerald-600"></i> Καμία αποθήκευση δεδομένων
+                        </span>
+                    </div>
                 </div>
+
             </section>
 
-            <!-- TAB 2: AI RECOMMENDER & EMPOWERMENT -->
-            <section id="tab-ai" class="hidden p-4 space-y-4 ios-spring">
-                
-                <div class="flex items-center justify-between mb-1 px-1">
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Προτεινόμενες Δομές</h3>
-                    <span id="ai-status-badge" class="text-[10px] font-black px-2 py-0.5 rounded-full bg-rose-100 text-rose-700"></span>
-                </div>
-                
-                <!-- Κοντέινερ με τις Δομές -->
-                <div id="ai-ngos-container" class="space-y-3"></div>
+            <!-- TAB 2: SUPPORT / ΥΠΟΣΤΗΡΙΞΗ -->
+            <section id="tab-ai" class="hidden p-4 space-y-3.5 ios-spring pb-6">
 
-                <!-- Δυναμική Κάρτα Εμψύχωσης (Κάτω & Λευκή) -->
-                <div id="ai-hero-card" class="bg-white rounded-2xl p-4 shadow-sm border-l-4 border-rose-500 transition-colors mt-2">
-                    <div class="flex items-center gap-2 mb-1.5">
-                        <i id="ai-heart-icon" class="fa-solid fa-heart text-rose-500 text-[13px]"></i>
-                        <span class="text-[11px] font-bold text-slate-700 uppercase tracking-wider">Μηνυμα Υποστηριξης</span>
+                <!-- Empty State (before completing assessment) -->
+                <div id="ai-empty-state" class="space-y-3.5">
+                    <div class="bg-white rounded-3xl p-5 border border-slate-200 shadow-sm text-center space-y-3">
+                        <div class="w-12 h-12 rounded-2xl bg-teal-50 text-teal-700 flex items-center justify-center mx-auto text-lg">
+                            <i class="fa-solid fa-compass"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-sm font-black text-slate-900">Δεν έχει ολοκληρωθεί η αξιολόγηση</h3>
+                            <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">
+                                Απαντήστε στις 4 σύντομες ερωτήσεις ώστε να προσαρμόσουμε τις προτεινόμενες δομές και το σχέδιο δράσης στην περίπτωσή σας.
+                            </p>
+                        </div>
+                        <button onclick="switchTab('triage')" class="w-full bg-teal-700 hover:bg-teal-800 text-white text-xs font-bold py-3 rounded-2xl shadow-sm tap-scale transition">
+                            Μετάβαση στην Αξιολόγηση <i class="fa-solid fa-arrow-right ml-1"></i>
+                        </button>
                     </div>
-                    <h3 id="ai-empower-message" class="text-xs font-medium mt-1 leading-relaxed text-slate-600">
-                        Δεν είσαι μόνη. Υπάρχει άμεση διέξοδος και βοήθεια διαθέσιμη.
-                    </h3>
+
+                    <!-- Quick 24/7 Lines even before triage -->
+                    <div class="bg-rose-50 border border-rose-200 rounded-3xl p-4 space-y-2.5">
+                        <div class="flex items-center gap-2">
+                            <i class="fa-solid fa-phone-volume text-rose-600 text-xs"></i>
+                            <h4 class="text-xs font-black text-rose-900">Χρειάζεστε βοήθεια αυτή τη στιγμή;</h4>
+                        </div>
+                        <p class="text-[11px] text-rose-800/90">Μπορείτε να καλέσετε άμεσα χωρίς να συμπληρώσετε ερωτήσεις.</p>
+                        <div class="grid grid-cols-3 gap-2">
+                            <button onclick="openSimulatedCall('Άμεση Δράση (ΕΛ.ΑΣ.)', '100', 'Έκτακτη Ανάγκη 24/7')" class="bg-rose-600 text-white py-2 rounded-xl text-xs font-black tap-scale shadow-sm">
+                                <i class="fa-solid fa-phone mr-1 text-[10px]"></i>100
+                            </button>
+                            <button onclick="openSimulatedCall('Αριθμός Έκτακτης Ανάγκης', '112', 'Πανευρωπαϊκή Γραμμή 24/7')" class="bg-rose-600 text-white py-2 rounded-xl text-xs font-black tap-scale shadow-sm">
+                                <i class="fa-solid fa-phone mr-1 text-[10px]"></i>112
+                            </button>
+                            <button onclick="openSimulatedCall('Γραμμή SOS 15900', '15900', 'Δωρεάν · Ανώνυμα · 24/7')" class="bg-teal-700 text-white py-2 rounded-xl text-xs font-black tap-scale shadow-sm">
+                                <i class="fa-solid fa-phone mr-1 text-[10px]"></i>15900
+                            </button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Populated State (after assessment) -->
+                <div id="ai-results-state" class="hidden space-y-3.5">
+
+                    <!-- Top Status & Edit Controls -->
+                    <div class="flex items-center justify-between gap-2 px-0.5">
+                        <span id="ai-status-badge" class="text-[10px] font-black px-2.5 py-1 rounded-full"></span>
+                        <button onclick="restartTriage()" class="text-[11px] font-bold text-teal-700 hover:underline flex items-center gap-1 tap-scale">
+                            <i class="fa-solid fa-pen-to-square text-[10px]"></i> Αλλαγή απαντήσεων
+                        </button>
+                    </div>
+
+                    <!-- Approximate Region Consent Bar (Single Consent Action — No City Picker) -->
+                    <div id="region-consent-bar" class="bg-white rounded-2xl p-3 border border-slate-200 shadow-sm"></div>
+
+                    <!-- Emergency Action Card (Expanded when immediate danger, compact when planning) -->
+                    <div id="emergency-action-card"></div>
+
+                    <!-- Recommended NGOs Header -->
+                    <div class="flex items-center justify-between px-1 pt-1">
+                        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Προτεινόμενες Δομές</h3>
+                        <span id="ai-region-label" class="text-[10px] font-semibold text-teal-700"></span>
+                    </div>
+
+                    <!-- Recommended NGOs Container -->
+                    <div id="ai-ngos-container" class="space-y-3"></div>
+
+                    <!-- Direct Link to Action Plan -->
+                    <button onclick="switchTab('plan')" class="w-full bg-teal-50 hover:bg-teal-100 border border-teal-200 text-teal-900 rounded-2xl py-3 px-4 flex items-center justify-between text-xs font-bold tap-scale transition">
+                        <span><i class="fa-solid fa-clipboard-check mr-2 text-teal-700"></i>Δες το Εξατομικευμένο Σχέδιο Δράσης</span>
+                        <i class="fa-solid fa-chevron-right text-[11px] text-teal-700"></i>
+                    </button>
                 </div>
             </section>
 
             <!-- TAB 3: ACTION PLAN & DOCUMENTS -->
-            <section id="tab-plan" class="hidden p-4 space-y-4 ios-spring">
+            <section id="tab-plan" class="hidden p-4 space-y-3.5 ios-spring pb-6">
                 <div class="bg-teal-50 border border-teal-200 rounded-3xl p-4 flex items-center justify-between">
                     <div>
-                        <h3 class="text-xs font-bold text-teal-900 mb-1"><i class="fa-solid fa-list-check"></i> Εξατομικευμένο Σχέδιο</h3>
-                        <p class="text-[11px] text-teal-800">Βάσει του προφίλ σας.</p>
+                        <h3 class="text-xs font-black text-teal-900 mb-0.5"><i class="fa-solid fa-list-check mr-1"></i> Εξατομικευμένο Σχέδιο</h3>
+                        <p id="plan-subtitle" class="text-[11px] text-teal-800">Βάσει των επιλογών σας.</p>
                     </div>
-                    <div class="w-12 h-12 rounded-full bg-white border border-teal-200 flex items-center justify-center text-teal-700 font-black text-xs shadow-sm" id="plan-progress">
+                    <div class="w-12 h-12 rounded-full bg-white border-4 border-teal-200 flex items-center justify-center text-teal-700 font-black text-xs shadow-sm transition-all" id="plan-progress">
                         0%
                     </div>
                 </div>
-                
-                <div id="plan-container" class="space-y-4 pb-4">
-                    <!-- Dynamic Action & Document Steps -->
+
+                <div id="plan-container" class="space-y-3.5"></div>
+
+                <!-- Privacy & Clear Session Footer -->
+                <div class="bg-white rounded-2xl p-3 border border-slate-200 flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[10px] text-slate-500">
+                        <i class="fa-solid fa-shield-halved text-emerald-600"></i>
+                        <span>Τίποτα δεν αποθηκεύεται στη συσκευή.</span>
+                    </div>
+                    <button onclick="clearSession()" class="text-[10px] font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 px-2.5 py-1.5 rounded-xl tap-scale transition shrink-0">
+                        <i class="fa-solid fa-eraser mr-1"></i>Εκκαθάριση
+                    </button>
                 </div>
             </section>
-            
+
             <!-- ========================================== -->
-            <!-- CAMOUFLAGE MODE (COOKGREEK) -->
+            <!-- CAMOUFLAGE MODE (COOKGREEK — ENRICHED LIGHT) -->
             <!-- ========================================== -->
-            <section id="tab-camouflage" class="hidden min-h-full bg-[#fcfcfc] flex flex-col absolute inset-0 z-50 ios-spring overflow-y-auto pb-10">
-                <div class="px-4 py-3 border-b border-orange-100 flex items-center justify-between bg-white shadow-sm sticky top-0 z-10">
-                    <!-- SECRET RETURN: Double click here! -->
-                    <div ondblclick="toggleCamouflage(false)" class="flex items-center gap-2 cursor-pointer w-full">
-                        <div class="w-9 h-9 rounded-2xl bg-orange-500 text-white flex items-center justify-center">
+            <section id="tab-camouflage" class="hidden min-h-full bg-[#fcfcfc] flex flex-col absolute inset-0 z-50 ios-fade overflow-y-auto pb-10">
+                <div class="px-4 py-3 border-b border-orange-100 flex items-center justify-between bg-white shadow-sm sticky top-0 z-20">
+                    <!-- SECRET RETURN: Double-click or Double-tap on CookGreek logo -->
+                    <div id="cookgreek-logo-trigger" class="flex items-center gap-2 cursor-pointer select-none">
+                        <div class="w-9 h-9 rounded-2xl bg-orange-500 text-white flex items-center justify-center shadow-sm">
                             <i class="fa-solid fa-utensils"></i>
                         </div>
                         <div>
-                            <h2 class="text-sm font-black text-slate-900">CookGreek</h2>
-                            <p class="text-[10px] text-orange-600 font-bold">Συνταγές της Ημέρας</p>
+                            <h2 class="text-sm font-black text-slate-900 leading-tight">CookGreek</h2>
+                            <p class="text-[10px] text-orange-600 font-bold">Ελληνικές Συνταγές Καθημερινά</p>
                         </div>
                     </div>
+                    <span class="text-[10px] font-bold text-orange-600 bg-orange-50 px-2.5 py-1 rounded-full">
+                        <i class="fa-solid fa-fire-flame-curved mr-1"></i>6 Συνταγές
+                    </span>
                 </div>
-                
-                <div class="p-4 space-y-4">
-                    <div class="bg-slate-100 rounded-2xl px-4 py-3 flex items-center gap-2 text-xs text-slate-400">
-                        <i class="fa-solid fa-magnifying-glass"></i> Αναζήτηση συνταγής...
+
+                <!-- Recipe List View -->
+                <div id="camo-list-view" class="p-4 space-y-3.5">
+                    <!-- Working Search Bar -->
+                    <div class="bg-slate-100 rounded-2xl px-3.5 py-2.5 flex items-center gap-2 text-xs text-slate-600">
+                        <i class="fa-solid fa-magnifying-glass text-slate-400"></i>
+                        <input id="camo-search-input" type="text" oninput="renderCamoRecipes()" placeholder="Αναζήτηση συνταγής (π.χ. μουσακάς)..." class="bg-transparent w-full outline-none text-xs text-slate-800 placeholder:text-slate-400">
                     </div>
 
-                    <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
-                        <img src="https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=500&h=300&fit=crop" class="h-36 w-full object-cover" alt="Μουσακάς">
-                        <div class="p-4">
-                            <span class="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded-md">⭐ Συνταγή της Ημέρας</span>
-                            <h3 class="text-sm font-black mt-2">Σπιτικός Μουσακάς</h3>
-                            <p class="text-xs text-slate-500 mt-1">Με αφράτη μπεσαμέλ και μελιτζάνες.</p>
-                            <div class="flex items-center gap-3 mt-3 text-[10px] font-bold text-slate-400">
-                                <span><i class="fa-regular fa-clock"></i> 90 λεπτά</span>
-                                <span><i class="fa-solid fa-fire"></i> 450 kcal</span>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mt-2 mb-1 ml-1">Δημοφιλείς Επιλογές</h3>
-                    
-                    <div class="grid grid-cols-2 gap-3">
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
-                            <div class="h-20 bg-amber-100 flex items-center justify-center text-3xl">🍋</div>
-                            <div class="p-2.5">
-                                <h4 class="text-xs font-bold">Κοτόπουλο Λεμονάτο</h4>
-                                <p class="text-[9px] text-slate-500 mt-0.5">⏱️ 60' • Εύκολο</p>
-                            </div>
-                        </div>
-                        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col">
-                            <div class="h-20 bg-emerald-100 flex items-center justify-center text-3xl">🍅</div>
-                            <div class="p-2.5">
-                                <h4 class="text-xs font-bold">Γεμιστά Ορφανά</h4>
-                                <p class="text-[9px] text-slate-500 mt-0.5">⏱️ 75' • Παραδοσιακό</p>
-                            </div>
-                        </div>
-                    </div>
+                    <!-- Category Filter Pills -->
+                    <div id="camo-categories" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
+
+                    <!-- Featured Recipe -->
+                    <div id="camo-featured-container"></div>
+
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 pt-1 ml-1">Δημοφιλείς Επιλογές</h3>
+
+                    <!-- Recipe Grid -->
+                    <div id="camo-grid-container" class="grid grid-cols-2 gap-3"></div>
                 </div>
+
+                <!-- Lightweight Recipe Detail View -->
+                <div id="camo-detail-view" class="hidden p-4 space-y-4 ios-spring"></div>
             </section>
         </div>
 
@@ -221,117 +312,567 @@
                 <span class="text-[10px] font-bold mt-1">Σχέδιο Δράσης</span>
             </button>
         </nav>
+
+        <!-- ========================================== -->
+        <!-- DISCREET INFO MODAL (NO REVEALING SPLASH) -->
+        <!-- ========================================== -->
+        <div id="info-modal" class="hidden absolute inset-0 z-40 bg-slate-900/50 backdrop-blur-sm flex items-end justify-center p-3 ios-fade">
+            <div class="bg-white rounded-3xl w-full p-5 shadow-2xl space-y-3.5 ios-spring">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-teal-50 text-teal-700 flex items-center justify-center">
+                            <i class="fa-solid fa-circle-info"></i>
+                        </div>
+                        <h3 class="text-sm font-black text-slate-900">Γρήγορες Πληροφορίες</h3>
+                    </div>
+                    <button onclick="closeInfoModal()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center tap-scale">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 text-xs text-slate-600 leading-relaxed">
+                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-mask text-rose-600 mr-1.5"></i>Άμεση Κάλυψη Οθόνης</div>
+                        <p class="text-[11px]">Πατήστε <strong>ΚΑΛΥΨΗ</strong>, τη μαύρη μπάρα επάνω (Dynamic Island) ή το πλήκτρο <strong>Esc</strong> για άμεση μετατροπή σε σελίδα συνταγών (CookGreek).</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-rotate-left text-orange-500 mr-1.5"></i>Επιστροφή από την Κάλυψη</div>
+                        <p class="text-[11px]">Για να επιστρέψετε, κάντε <strong>διπλό πάτημα (ή διπλό κλικ)</strong> πάνω στο λογότυπο <strong>CookGreek</strong> επάνω αριστερά.</p>
+                    </div>
+                    <div class="bg-slate-50 rounded-2xl p-3 border border-slate-100">
+                        <div class="font-bold text-slate-900 mb-0.5"><i class="fa-solid fa-user-shield text-emerald-600 mr-1.5"></i>Ανωνυμία & Καθαρισμός</div>
+                        <p class="text-[11px]">Δεν δημιουργείται προφίλ και δεν αποθηκεύονται δεδομένα ή ακριβές GPS. Με το <i class="fa-solid fa-eraser text-slate-700"></i> διαγράφονται άμεσα όλες οι επιλογές.</p>
+                    </div>
+                </div>
+
+                <button onclick="closeInfoModal()" class="w-full bg-teal-700 text-white text-xs font-bold py-3 rounded-2xl tap-scale shadow-sm">
+                    Κατάλαβα
+                </button>
+            </div>
+        </div>
+
+
+        <!-- ========================================== -->
+        <!-- SIMULATED CALL OVERLAY (DEMO — NO REAL CALL) -->
+        <!-- ========================================== -->
+        <div id="sim-call-overlay" class="hidden absolute inset-0 z-40 bg-gradient-to-b from-slate-900 via-slate-800 to-slate-950 text-white flex flex-col justify-between p-6 pt-12 ios-fade">
+            <div class="flex flex-col items-center space-y-3">
+                <div class="w-full flex items-center justify-between">
+                    <span class="text-[9px] font-bold uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30 px-2.5 py-1 rounded-full">
+                        Προσομοίωση Κλήσης (Demo)
+                    </span>
+                    <button onclick="toggleCamouflage(true)" class="bg-rose-600 text-white px-2.5 py-1 rounded-full text-[10px] font-extrabold tap-scale">
+                        <i class="fa-solid fa-mask mr-1"></i>ΚΑΛΥΨΗ
+                    </button>
+                </div>
+
+                <div class="mt-8 w-20 h-20 rounded-full bg-teal-500/20 border-2 border-teal-400/50 flex items-center justify-center relative">
+                    <span id="sim-call-pulse" class="absolute inset-0 rounded-full bg-teal-400/30 animate-ping"></span>
+                    <i class="fa-solid fa-phone-volume text-2xl text-teal-300 relative z-10"></i>
+                </div>
+
+                <div class="text-center pt-2">
+                    <h3 id="sim-call-name" class="text-lg font-black tracking-tight">Γραμμή SOS 15900</h3>
+                    <p id="sim-call-number" class="text-2xl font-extrabold text-teal-300 mt-1">15900</p>
+                    <p id="sim-call-subtitle" class="text-[11px] text-slate-400 mt-1">Δωρεάν · 24/7</p>
+                    <p id="sim-call-status" class="text-xs font-bold text-emerald-400 mt-3">Καλεί...</p>
+                </div>
+            </div>
+
+            <div class="space-y-6 pb-6">
+                <p class="text-[10px] text-center text-slate-400 bg-white/5 rounded-2xl px-3 py-2 border border-white/10">
+                    Αναπαράσταση άμεσης κλήσης για φοιτητικό πρωτότυπο. Δεν πραγματοποιείται πραγματική τηλεφωνική κλήση.
+                </p>
+
+                <div class="grid grid-cols-3 gap-4 max-w-[240px] mx-auto text-center">
+                    <button id="call-btn-mute" onclick="toggleCallControl('mute')" class="flex flex-col items-center gap-1.5 tap-scale">
+                        <div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-base transition">
+                            <i class="fa-solid fa-microphone-slash"></i>
+                        </div>
+                        <span class="text-[10px] text-slate-300">Σίγαση</span>
+                    </button>
+                    <button id="call-btn-speaker" onclick="toggleCallControl('speaker')" class="flex flex-col items-center gap-1.5 tap-scale">
+                        <div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-base transition">
+                            <i class="fa-solid fa-volume-high"></i>
+                        </div>
+                        <span class="text-[10px] text-slate-300">Μεγάφωνο</span>
+                    </button>
+                    <button onclick="openSimulatedSmsFromCall()" class="flex flex-col items-center gap-1.5 tap-scale">
+                        <div class="w-12 h-12 rounded-full bg-white/15 flex items-center justify-center text-base transition">
+                            <i class="fa-solid fa-comment-sms"></i>
+                        </div>
+                        <span class="text-[10px] text-slate-300">Μήνυμα</span>
+                    </button>
+                </div>
+
+                <div class="flex justify-center pt-2">
+                    <button onclick="closeSimulatedCall()" class="w-16 h-16 rounded-full bg-rose-600 hover:bg-rose-700 text-white flex items-center justify-center text-xl shadow-lg shadow-rose-900/50 tap-scale transition" aria-label="Τερματισμός κλήσης">
+                        <i class="fa-solid fa-phone-slash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- SIMULATED SILENT SMS / MESSAGE MODAL (DEMO) -->
+        <!-- ========================================== -->
+        <div id="sim-sms-modal" class="hidden absolute inset-0 z-40 bg-slate-900/60 backdrop-blur-sm flex items-end justify-center p-3 ios-fade">
+            <div class="bg-white rounded-3xl w-full p-5 shadow-2xl space-y-3.5 ios-spring">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <span class="text-[9px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 px-2 py-0.5 rounded-full">Προσομοίωση Μηνύματος (Demo)</span>
+                        <h3 id="sim-sms-target" class="text-sm font-black text-slate-900 mt-1.5">Αθόρυβο SMS προς 112</h3>
+                    </div>
+                    <button onclick="closeSimulatedSms()" class="w-7 h-7 rounded-full bg-slate-100 text-slate-500 flex items-center justify-center tap-scale">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                </div>
+
+                <div>
+                    <label class="text-[10px] font-bold text-slate-500 block mb-1">Προτεινόμενο μήνυμα (μπορείτε να το τροποποιήσετε):</label>
+                    <textarea id="sim-sms-body" rows="3" class="w-full rounded-2xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800 outline-none focus:border-teal-500 resize-none"></textarea>
+                </div>
+
+                <p class="text-[10px] text-slate-400">
+                    <i class="fa-solid fa-circle-info mr-1"></i>Δεν στέλνεται πραγματικό SMS και δεν αποθηκεύεται στο ιστορικό μηνυμάτων της συσκευής.
+                </p>
+
+                <div class="flex gap-2">
+                    <button onclick="closeSimulatedSms()" class="flex-1 bg-slate-100 text-slate-700 text-xs font-bold py-2.5 rounded-2xl tap-scale">
+                        Ακύρωση
+                    </button>
+                    <button onclick="sendSimulatedSms()" class="flex-1 bg-teal-700 text-white text-xs font-bold py-2.5 rounded-2xl tap-scale shadow-sm">
+                        <i class="fa-solid fa-paper-plane mr-1"></i>Αποστολή
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- TOAST NOTIFICATION -->
+        <!-- ========================================== -->
+        <div id="app-toast" class="hidden absolute bottom-20 left-4 right-4 z-50 bg-slate-900/95 text-white text-[11px] font-semibold px-4 py-2.5 rounded-2xl shadow-xl flex items-center gap-2 ios-spring">
+            <i id="app-toast-icon" class="fa-solid fa-circle-check text-emerald-400"></i>
+            <span id="app-toast-text"></span>
+        </div>
+
     </main>
 </div>
 
 <script>
-    // --- 1. PREDICTIVE MODEL & TRIAGE LOGIC ---
+    // ==========================================
+    // 1. STATE (IN-MEMORY ONLY — ZERO STORAGE)
+    // ==========================================
     let currentStep = 0;
-    const userProfile = { danger: '', dependents: '', need: '' };
+    let assessmentCompleted = false;
+    const userProfile = {
+        danger: '',
+        dependents: '',
+        need: '',
+        regionConsent: false,
+        detectedRegion: ''
+    };
     let checkedSteps = new Set();
-    
+
+    let callTimerInterval = null;
+    let callTimeout = null;
+    let callSeconds = 0;
+    let currentCallMeta = { name: '', number: '' };
+    let toastTimeout = null;
+
     const questions = [
-        { key: 'danger', title: '1. Υπάρχει άμεσος κίνδυνος βίας;', options: [
-            { val: 'immediate', label: 'Ναι, βρίσκομαι σε κίνδυνο τώρα', icon: 'fa-triangle-exclamation' },
-            { val: 'planning', label: 'Όχι, αλλά σχεδιάζω να φύγω', icon: 'fa-calendar' }
-        ]},
-        { key: 'dependents', title: '2. Υπάρχουν ανήλικα παιδιά;', options: [
-            { val: 'kids', label: 'Ναι, υπάρχουν παιδιά', icon: 'fa-children' },
-            { val: 'none', label: 'Όχι, είμαι μόνη/ος', icon: 'fa-user' }
-        ]},
-        { key: 'need', title: '3. Τι βοήθεια χρειάζεστε πιο άμεσα;', options: [
-            { val: 'shelter', label: 'Ασφαλή Ξενώνα / Στέγαση', icon: 'fa-bed' },
-            { val: 'legal', label: 'Νομική Βοήθεια / Δικηγόρο', icon: 'fa-scale-balanced' }
-        ]}
+        {
+            key: 'danger',
+            title: '1. Υπάρχει άμεσος κίνδυνος αυτή τη στιγμή;',
+            hint: 'Αφορά κατάσταση ενδοοικογενειακής, συντροφικής ή άλλης βίας όπου κινδυνεύει η ασφάλειά σας.',
+            options: [
+                { val: 'immediate', label: 'Ναι, βρίσκομαι σε κίνδυνο τώρα', sub: 'Άμεση πρόσβαση σε γραμμές 24/7 & αθόρυβο μήνυμα', icon: 'fa-triangle-exclamation', accent: 'text-rose-600' },
+                { val: 'planning', label: 'Όχι άμεσα, αλλά σχεδιάζω να φύγω', sub: 'Ήρεμη προετοιμασία, δομές & σχέδιο δράσης', icon: 'fa-calendar-check', accent: 'text-teal-700' }
+            ]
+        },
+        {
+            key: 'dependents',
+            title: '2. Υπάρχουν ανήλικα παιδιά στο περιβάλλον;',
+            hint: 'Επιτρέπει την προσαρμογή σε δομές φιλοξενίας οικογενειών και απαραίτητα έγγραφα.',
+            options: [
+                { val: 'kids', label: 'Ναι, υπάρχουν ανήλικα παιδιά', sub: 'Περιλαμβάνει εξειδικευμένη υποστήριξη παιδιών', icon: 'fa-children', accent: 'text-teal-700' },
+                { val: 'none', label: 'Όχι, αφορά μόνο εμένα', sub: 'Εξατομικευμένες επιλογές για ενήλικες', icon: 'fa-user', accent: 'text-slate-600' }
+            ]
+        },
+        {
+            key: 'need',
+            title: '3. Τι βοήθεια χρειάζεστε πιο άμεσα;',
+            hint: 'Επιλέξτε την κύρια προτεραιότητά σας — θα εμφανιστούν και συμπληρωματικές επιλογές.',
+            options: [
+                { val: 'shelter', label: 'Ασφαλή Ξενώνα / Στέγαση', sub: 'Προσωρινή φιλοξενία σε προστατευμένο χώρο', icon: 'fa-bed', accent: 'text-teal-700' },
+                { val: 'legal', label: 'Νομική Βοήθεια / Δικηγόρο', sub: 'Ασφαλιστικά μέτρα, επιμέλεια, δωρεάν συμβουλευτική', icon: 'fa-scale-balanced', accent: 'text-teal-700' },
+                { val: 'psych', label: 'Ψυχολογική & Συμβουλευτική Στήριξη', sub: 'Εμπιστευτική συνομιλία με εξειδικευμένους συμβούλους', icon: 'fa-hand-holding-heart', accent: 'text-teal-700' }
+            ]
+        },
+        {
+            key: 'regionConsent',
+            optional: true,
+            title: '4. Ανίχνευση ευρύτερης περιοχής;',
+            hint: 'Προαιρετικά, για πιο κοντινές δομές (χωρίς ακριβές GPS).'
+        }
     ];
 
+    // ==========================================
+    // 2. TRIAGE WIZARD (WITH BACK & RESET)
+    // ==========================================
     function renderTriage() {
         const q = questions[currentStep];
-        document.getElementById('wizard-step-counter').textContent = `Βήμα ${currentStep + 1} από 3`;
-        
-        const optsHTML = q.options.map(opt => `
-            <button onclick="selectOption('${q.key}', '${opt.val}')" class="w-full text-left p-4 rounded-2xl border-2 border-slate-100 bg-slate-50 hover:bg-teal-50 hover:border-teal-200 transition flex items-center gap-3 tap-scale">
-                <div class="w-8 h-8 rounded-full bg-white flex items-center justify-center shadow-sm text-slate-600"><i class="fa-solid ${opt.icon}"></i></div>
-                <span class="text-xs font-bold text-slate-800">${opt.label}</span>
+        const totalSteps = questions.length;
+        document.getElementById('wizard-step-counter').textContent = `Βήμα ${currentStep + 1} από ${totalSteps}`;
+        document.getElementById('wizard-progress-bar').style.width = `${((currentStep + 1) / totalSteps) * 100}%`;
+
+        document.getElementById('wizard-optional-tag').classList.toggle('hidden', !q.optional);
+        document.getElementById('wizard-back-btn').classList.toggle('hidden', currentStep === 0);
+        document.getElementById('triage-restart-chip').classList.toggle('hidden', currentStep === 0 && !assessmentCompleted);
+
+        if (q.key === 'regionConsent') {
+            document.getElementById('wizard-question-container').innerHTML = `
+                <div class="mb-3">
+                    <h3 class="text-sm font-black text-slate-900 leading-snug">${q.title}</h3>
+                    <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${q.hint}</p>
+                </div>
+                <div class="space-y-2">
+                    <button id="triage-consent-btn" onclick="grantRegionConsent('triage')" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-100 bg-slate-50 hover:bg-teal-50/50 hover:border-teal-200 transition flex items-center gap-3 tap-scale">
+                        <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0 text-teal-700">
+                            <i class="fa-solid fa-location-dot text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-900 leading-snug">Ναι, επιτρέπω</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">Μόνο ευρύτερη περιοχή, χωρίς αποθήκευση</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 text-[10px] shrink-0"></i>
+                    </button>
+                    <button onclick="skipRegionDetection()" class="w-full text-left p-3.5 rounded-2xl border-2 border-slate-100 bg-slate-50 hover:bg-slate-100 transition flex items-center gap-3 tap-scale">
+                        <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0 text-slate-500">
+                            <i class="fa-solid fa-globe text-sm"></i>
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="text-xs font-bold text-slate-900 leading-snug">Όχι, ευχαριστώ</div>
+                            <div class="text-[10px] text-slate-500 mt-0.5 leading-snug">Εμφάνιση πανελλαδικών δομών</div>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-slate-300 text-[10px] shrink-0"></i>
+                    </button>
+                </div>
+            `;
+            return;
+        }
+
+        const currentSelected = userProfile[q.key];
+        const optsHTML = q.options.map(opt => {
+            const isSelected = currentSelected === opt.val;
+            return `
+            <button onclick="selectOption('${q.key}', '${opt.val}')" class="w-full text-left p-3.5 rounded-2xl border-2 transition flex items-center gap-3 tap-scale ${isSelected ? 'border-teal-600 bg-teal-50/80' : 'border-slate-100 bg-slate-50 hover:bg-teal-50/50 hover:border-teal-200'}">
+                <div class="w-9 h-9 rounded-xl bg-white flex items-center justify-center shadow-sm shrink-0 ${opt.accent}">
+                    <i class="fa-solid ${opt.icon} text-sm"></i>
+                </div>
+                <div class="flex-1 min-w-0">
+                    <div class="text-xs font-bold text-slate-900 leading-snug">${opt.label}</div>
+                    ${opt.sub ? `<div class="text-[10px] text-slate-500 mt-0.5 leading-snug">${opt.sub}</div>` : ''}
+                </div>
+                ${isSelected ? '<i class="fa-solid fa-circle-check text-teal-600 text-sm shrink-0"></i>' : '<i class="fa-solid fa-chevron-right text-slate-300 text-[10px] shrink-0"></i>'}
             </button>
-        `).join('');
+            `;
+        }).join('');
 
         document.getElementById('wizard-question-container').innerHTML = `
-            <h3 class="text-sm font-black text-slate-900 mb-4">${q.title}</h3>
-            ${optsHTML}
+            <div class="mb-3">
+                <h3 class="text-sm font-black text-slate-900 leading-snug">${q.title}</h3>
+                <p class="text-[11px] text-slate-500 mt-1 leading-relaxed">${q.hint}</p>
+            </div>
+            <div class="space-y-2">${optsHTML}</div>
         `;
     }
 
     function selectOption(key, val) {
         userProfile[key] = val;
-        if (currentStep < 2) {
+        if (currentStep < questions.length - 1) {
             currentStep++;
             renderTriage();
-        } else {
-            calculateRecommendations();
-            switchTab('ai');
         }
     }
 
-    // --- 2. RECOMMENDER SYSTEM & EMPOWERMENT LOGIC ---
+    function grantRegionConsent(source) {
+        userProfile.regionConsent = true;
+        userProfile.detectedRegion = 'Αττική';
+        assessmentCompleted = true;
+        calculateRecommendations();
+        if (source === 'triage') switchTab('ai');
+        showToast('Εντοπίστηκε περιοχή: Αττική (χωρίς GPS)', 'fa-location-dot', 'text-teal-400');
+    }
+
+    function skipRegionDetection() {
+        userProfile.regionConsent = false;
+        userProfile.detectedRegion = '';
+        assessmentCompleted = true;
+        calculateRecommendations();
+        switchTab('ai');
+    }
+
+    function revokeRegionConsent() {
+        userProfile.regionConsent = false;
+        userProfile.detectedRegion = '';
+        calculateRecommendations();
+        showToast('Η ανίχνευση περιοχής απενεργοποιήθηκε · Εμφάνιση πανελλαδικών δομών', 'fa-shield-halved', 'text-emerald-400');
+    }
+
+    function prevStep() {
+        if (currentStep > 0) {
+            currentStep--;
+            renderTriage();
+        }
+    }
+
+    function resetTriageFlow() {
+        currentStep = 0;
+        renderTriage();
+    }
+
+    function restartTriage() {
+        currentStep = 0;
+        renderTriage();
+        switchTab('triage');
+    }
+
+
+    // ==========================================
+    // 3. SUPPORT STRUCTURES & EMPATHETIC LOGIC
+    // ==========================================
     const ngos = [
-        { id: 'sos', name: 'Γραμμή SOS 15900', desc: 'Άμεση μεταφορά σε μυστικό ξενώνα 24/7.', category: 'shelter', forDanger: 'immediate' },
-        { id: 'diotima', name: 'Κέντρο Διοτίμα', desc: 'Δωρεάν δικηγόρος για ασφαλιστικά μέτρα και επιμέλεια.', category: 'legal', forDanger: 'planning' },
-        { id: 'smile', name: 'Χαμόγελο του Παιδιού', desc: 'Υποστήριξη και ξενώνες για μητέρες με ανήλικα.', category: 'shelter', forKids: true }
+        {
+            id: 'sos',
+            name: 'Γραμμή SOS 15900',
+            phone: '15900',
+            contactSubtitle: 'Δωρεάν · Ανώνυμα · 24/7',
+            smsLabel: 'sos15900@isotita.gr',
+            desc: 'Άμεση υποστήριξη 24/7, ψυχολογική βοήθεια και παραπομπή σε μυστικό ξενώνα φιλοξενίας.',
+            categories: ['shelter', 'psych', 'legal'],
+            regionText: 'Πανελλαδική Κάλυψη',
+            forDanger: 'immediate',
+            is247: true
+        },
+        {
+            id: 'smile',
+            name: 'Το Χαμόγελο του Παιδιού',
+            phone: '1056',
+            contactSubtitle: 'Εθνική Γραμμή SOS 1056 · 24/7',
+            smsLabel: 'Εμπιστευτικό Μήνυμα (1056)',
+            desc: 'Εξειδικευμένη υποστήριξη, κοινωνική βοήθεια και προστατευμένη φιλοξενία για γονείς με ανήλικα παιδιά.',
+            categories: ['shelter', 'psych'],
+            regionText: 'Πανελλαδική Κάλυψη',
+            forKids: true,
+            is247: true
+        },
+        {
+            id: 'kethi_local',
+            name: 'Συμβουλευτικό Κέντρο Αθήνας (ΓΓΙΑΔ)',
+            phone: '210 331 7305',
+            contactSubtitle: 'Τοπικό Κέντρο Συμβουλευτικής',
+            smsLabel: 'Κέντρο Συμβουλευτικής Αττικής',
+            desc: 'Δωρεάν ψυχολογική, κοινωνική και νομική στήριξη και διασύνδεση με ξενώνες στην ευρύτερη περιοχή σας.',
+            categories: ['shelter', 'legal', 'psych'],
+            regionText: 'Κοντινή Δομή · Ευρύτερη Περιοχή Αττικής',
+            localOnly: true
+        },
+        {
+            id: 'diotima',
+            name: 'Κέντρο Διοτίμα',
+            phone: '210 322 8505',
+            contactSubtitle: 'Δωρεάν Νομική & Ψυχοκοινωνική Στήριξη',
+            smsLabel: 'Νομική Υπηρεσία Διοτίμα',
+            desc: 'Δωρεάν νομική βοήθεια και εκπροσώπηση για ασφαλιστικά μέτρα, επιμέλεια και υποστήριξη επιζώντων.',
+            categories: ['legal', 'psych'],
+            regionText: 'Πανελλαδικά & Online',
+            forDanger: 'planning'
+        },
+        {
+            id: 'psych_10306',
+            name: 'Γραμμή Ψυχοκοινωνικής Στήριξης 10306',
+            phone: '10306',
+            contactSubtitle: 'Δωρεάν · Ανώνυμα · 24/7',
+            smsLabel: 'Γραμμή 10306',
+            desc: 'Άμεση, ανώνυμη και δωρεάν ψυχολογική στήριξη από εξειδικευμένους επαγγελματίες ψυχικής υγείας όλο το 24ωρο.',
+            categories: ['psych'],
+            regionText: 'Πανελλαδική Κάλυψη',
+            is247: true
+        }
     ];
 
-    function calculateRecommendations() {
-        const heroCard = document.getElementById('ai-hero-card');
-        const badge = document.getElementById('ai-status-badge');
-        const empowerMsg = document.getElementById('ai-empower-message');
-        const heartIcon = document.getElementById('ai-heart-icon');
-
-        // Dynamic Empowerment Message & Color Status based on profile
-        if (userProfile.danger === 'immediate') {
-            heroCard.className = 'bg-white rounded-2xl p-4 shadow-sm border-l-4 border-rose-500 transition-colors mt-2';
-            heartIcon.className = 'fa-solid fa-heart text-rose-500 text-[13px]';
-            badge.className = 'text-[10px] font-black bg-rose-100 text-rose-700 px-2 py-0.5 rounded-full';
-            badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> Άμεση Προτεραιότητα';
-            
-            if (userProfile.dependents === 'kids') {
-                empowerMsg.textContent = 'Εσύ και τα παιδιά σου αξίζετε να είστε ασφαλείς. Δεν είστε μόνοι, υπάρχει διέξοδος 24 ώρες το 24ωρο. Δες τις δομές που μπορούν να σας βοηθήσουν τώρα.';
-            } else {
-                empowerMsg.textContent = 'Η ασφάλειά σου προέχει. Δεν είσαι μόνη σε αυτό. Υπάρχουν άνθρωποι και δομές έτοιμες να σε βοηθήσουν αμέσως. Κάνε το επόμενο βήμα.';
-            }
+    function renderRegionConsentBar() {
+        const bar = document.getElementById('region-consent-bar');
+        if (userProfile.regionConsent) {
+            bar.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-slate-800">
+                        <i class="fa-solid fa-location-dot text-teal-600"></i>
+                        <span>Περιοχή: ${userProfile.detectedRegion}</span>
+                    </div>
+                    <button onclick="revokeRegionConsent()" class="text-[10px] font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 px-2.5 py-1 rounded-xl tap-scale transition">
+                        Απενεργοποίηση
+                    </button>
+                </div>
+            `;
         } else {
-            heroCard.className = 'bg-white rounded-2xl p-4 shadow-sm border-l-4 border-amber-400 transition-colors mt-2';
-            heartIcon.className = 'fa-solid fa-heart text-amber-500 text-[13px]';
-            badge.className = 'text-[10px] font-black bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full';
-            badge.innerHTML = '<i class="fa-solid fa-shield-halved"></i> Στάδιο Σχεδιασμού';
-            
-            if (userProfile.dependents === 'kids') {
-                empowerMsg.textContent = 'Η προετοιμασία είναι η μεγαλύτερη δύναμη για εσένα και τα παιδιά σου. Συγκέντρωσε τα απαραίτητα και σχεδίασε το μέλλον σας με ασφάλεια.';
-            } else {
-                empowerMsg.textContent = 'Κάθε μεγάλο βήμα ξεκινά με ένα σχέδιο. Οργανώσου αθόρυβα, βρες τη στήριξη που χρειάζεσαι και πάρε πίσω τον έλεγχο της ζωής σου.';
-            }
+            bar.innerHTML = `
+                <div class="flex items-center justify-between gap-2">
+                    <div class="flex items-center gap-2 text-[11px] font-bold text-slate-600">
+                        <i class="fa-solid fa-location-crosshairs text-slate-400"></i>
+                        <span>Ευρύτερη περιοχή</span>
+                    </div>
+                    <button onclick="grantRegionConsent('support')" class="text-[10px] font-bold text-white bg-teal-700 hover:bg-teal-800 px-2.5 py-1 rounded-xl tap-scale transition">
+                        Ενεργοποίηση
+                    </button>
+                </div>
+            `;
+        }
+    }
+
+    function calculateRecommendations() {
+        document.getElementById('ai-empty-state').classList.add('hidden');
+        document.getElementById('ai-results-state').classList.remove('hidden');
+
+        renderRegionConsentBar();
+        document.getElementById('ai-region-label').textContent = userProfile.regionConsent
+            ? `Ευρύτερη περιοχή: ${userProfile.detectedRegion}`
+            : 'Πανελλαδικά';
+
+        const badge = document.getElementById('ai-status-badge');
+        const emergencyCard = document.getElementById('emergency-action-card');
+
+        // Status badge & emergency bar
+        if (userProfile.danger === 'immediate') {
+            badge.className = 'text-[10px] font-black bg-rose-100 text-rose-700 px-2.5 py-1 rounded-full';
+            badge.innerHTML = '<i class="fa-solid fa-triangle-exclamation mr-1"></i>Άμεση Προτεραιότητα';
+
+            emergencyCard.innerHTML = `
+                <div class="bg-rose-600 text-white rounded-3xl p-4 shadow-md space-y-3">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <h4 class="text-xs font-black flex items-center gap-1.5">
+                                <i class="fa-solid fa-phone-volume"></i> Άμεση Επικοινωνία 24/7
+                            </h4>
+                            <p class="text-[10px] text-rose-100 mt-0.5">Επιλέξτε εσείς πότε και πώς θα επικοινωνήσετε.</p>
+                        </div>
+                        <span class="text-[9px] font-bold bg-white/20 px-2 py-0.5 rounded-full shrink-0">Demo</span>
+                    </div>
+                    <div class="grid grid-cols-3 gap-2">
+                        <button onclick="openSimulatedCall('Άμεση Δράση (ΕΛ.ΑΣ.)', '100', 'Έκτακτη Ανάγκη 24/7')" class="bg-white text-rose-700 py-2.5 rounded-2xl text-xs font-black tap-scale shadow-sm flex flex-col items-center">
+                            <span>100</span>
+                            <span class="text-[9px] font-semibold text-rose-500">Αστυνομία</span>
+                        </button>
+                        <button onclick="openSimulatedCall('Ευρωπαϊκός Αριθμός 112', '112', 'Άμεση Βοήθεια 24/7')" class="bg-white text-rose-700 py-2.5 rounded-2xl text-xs font-black tap-scale shadow-sm flex flex-col items-center">
+                            <span>112</span>
+                            <span class="text-[9px] font-semibold text-rose-500">Έκτακτη</span>
+                        </button>
+                        <button onclick="openSimulatedCall('Γραμμή SOS 15900', '15900', 'Δωρεάν · Ανώνυμα · 24/7')" class="bg-rose-800 text-white py-2.5 rounded-2xl text-xs font-black tap-scale shadow-sm flex flex-col items-center border border-rose-400/30">
+                            <span>15900</span>
+                            <span class="text-[9px] font-semibold text-rose-200">Γραμμή SOS</span>
+                        </button>
+                    </div>
+                    <button onclick="openSimulatedSms('112 (Αθόρυβο SMS)', true)" class="w-full bg-rose-950/40 hover:bg-rose-950/60 border border-white/25 text-white py-2.5 px-3 rounded-2xl text-[11px] font-bold flex items-center justify-center gap-2 tap-scale transition">
+                        <i class="fa-solid fa-comment-sms"></i>
+                        <span>Αθόρυβο SMS στο 112 (αν δεν μπορείτε να μιλήσετε)</span>
+                    </button>
+                </div>
+            `;
+        } else {
+            badge.className = 'text-[10px] font-black bg-amber-100 text-amber-700 px-2.5 py-1 rounded-full';
+            badge.innerHTML = '<i class="fa-solid fa-shield-halved mr-1"></i>Στάδιο Σχεδιασμού';
+
+            emergencyCard.innerHTML = `
+                <div class="bg-white border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 shadow-sm">
+                    <div class="flex items-center gap-2">
+                        <div class="w-8 h-8 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-phone-volume text-xs"></i>
+                        </div>
+                        <div>
+                            <div class="text-[11px] font-bold text-slate-900">Γραμμές 24/7 (αν αλλάξει κάτι)</div>
+                            <div class="text-[10px] text-slate-500">Άμεση επικοινωνία ανά πάσα στιγμή</div>
+                        </div>
+                    </div>
+                    <div class="flex gap-1.5 shrink-0">
+                        <button onclick="openSimulatedCall('Γραμμή SOS 15900', '15900', 'Δωρεάν · Ανώνυμα · 24/7')" class="bg-teal-700 text-white px-2.5 py-1.5 rounded-xl text-[10px] font-black tap-scale">15900</button>
+                        <button onclick="openSimulatedCall('Ευρωπαϊκός Αριθμός 112', '112', 'Άμεση Βοήθεια 24/7')" class="bg-rose-600 text-white px-2.5 py-1.5 rounded-xl text-[10px] font-black tap-scale">112</button>
+                    </div>
+                </div>
+            `;
         }
 
-        // Recommender System Logic
-        let recommended = ngos.map(ngo => {
-            let match = 50;
-            let reason = '';
-            
-            if (userProfile.danger === ngo.forDanger) { match += 30; reason = 'Ταιριάζει στο επίπεδο κινδύνου. '; }
-            if (userProfile.need === ngo.category) { match += 20; reason += 'Καλύπτει την κύρια ανάγκη σας. '; }
-            if (userProfile.dependents === 'kids' && ngo.forKids) { match += 25; reason += 'Εξειδίκευση σε παιδιά.'; }
-            
-            return { ...ngo, match, reason };
-        }).filter(n => n.match > 50).sort((a,b) => b.match - a.match);
+        // Scoring & Humanized Labels (NO "Match 100%", NO robot icon)
+        const scored = ngos
+            .filter(ngo => userProfile.regionConsent ? true : !ngo.localOnly)
+            .map(ngo => {
+                let score = 10;
+                let reasons = [];
+                let tagText = 'Προτεινόμενο για εσάς';
+                let tagStyle = 'bg-teal-50 text-teal-800';
 
-        document.getElementById('ai-ngos-container').innerHTML = recommended.map(ngo => `
-            <div class="bg-white rounded-2xl p-4 border border-slate-200 shadow-sm">
-                <div class="flex justify-between items-start">
-                    <h4 class="text-xs font-black text-slate-900">${ngo.name}</h4>
-                    <span class="text-[10px] bg-teal-100 text-teal-800 px-2 py-0.5 rounded-full font-bold">Match ${ngo.match}%</span>
+                if (ngo.localOnly && userProfile.regionConsent) {
+                    score += 35;
+                    reasons.push(`Κοντά στην ευρύτερη περιοχή σας (${userProfile.detectedRegion})`);
+                    tagText = 'Τοπική Δομή';
+                    tagStyle = 'bg-sky-50 text-sky-800';
+                }
+                if (ngo.categories.includes(userProfile.need)) {
+                    score += 30;
+                    const needLabels = { shelter: 'στέγαση/ξενώνα', legal: 'νομική βοήθεια', psych: 'ψυχολογική στήριξη' };
+                    reasons.push(`Καλύπτει την ανάγκη σας για ${needLabels[userProfile.need]}`);
+                }
+                if (userProfile.dependents === 'kids' && ngo.forKids) {
+                    score += 35;
+                    reasons.push('Εξειδίκευση στην υποστήριξη με ανήλικα παιδιά');
+                    tagText = 'Για γονείς & παιδιά';
+                    tagStyle = 'bg-amber-50 text-amber-800';
+                }
+                if (userProfile.danger === 'immediate' && ngo.is247) {
+                    score += 30;
+                    if (ngo.id === 'sos') {
+                        score += 20;
+                        tagText = 'Προτεραιότητα 24/7';
+                        tagStyle = 'bg-rose-100 text-rose-700';
+                    }
+                    reasons.push('Διαθέσιμη όλο το 24ωρο');
+                }
+                if (ngo.forDanger && userProfile.danger === ngo.forDanger) {
+                    score += 15;
+                }
+
+                return { ...ngo, score, reason: reasons.slice(0, 2).join(' · ') || 'Εμπιστευτική και δωρεάν υποστήριξη', tagText, tagStyle };
+            })
+            .sort((a, b) => b.score - a.score)
+            .slice(0, 4);
+
+        document.getElementById('ai-ngos-container').innerHTML = scored.map(ngo => `
+            <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm space-y-2.5">
+                <div class="flex justify-between items-start gap-2">
+                    <div>
+                        <h4 class="text-xs font-black text-slate-900">${ngo.name}</h4>
+                        <span class="text-[10px] text-slate-400 font-medium">
+                            <i class="fa-solid fa-location-dot mr-0.5 text-teal-600"></i> ${ngo.regionText}
+                        </span>
+                    </div>
+                    <span class="text-[10px] ${ngo.tagStyle} px-2 py-0.5 rounded-full font-bold shrink-0">${ngo.tagText}</span>
                 </div>
-                <p class="text-[11px] text-slate-600 mt-1">${ngo.desc}</p>
-                <div class="mt-2 text-[10px] text-teal-700 font-bold bg-teal-50 px-2 py-1 rounded-md">
-                    <i class="fa-solid fa-robot mr-1"></i> Επεξήγηση: ${ngo.reason || 'Βασική επιλογή'}
+
+                <p class="text-[11px] text-slate-600 leading-relaxed">${ngo.desc}</p>
+
+                <div class="text-[10px] text-teal-800 font-semibold bg-teal-50/70 px-2.5 py-1.5 rounded-xl flex items-start gap-1.5">
+                    <i class="fa-solid fa-hand-holding-heart text-teal-600 mt-0.5 shrink-0"></i>
+                    <span>${ngo.reason}</span>
+                </div>
+
+                <!-- Actionable Buttons (Simulated Call & Message) -->
+                <div class="grid grid-cols-2 gap-2 pt-1">
+                    <button onclick="openSimulatedCall('${escapeQuotes(ngo.name)}', '${ngo.phone}', '${escapeQuotes(ngo.contactSubtitle)}')" class="bg-teal-700 hover:bg-teal-800 text-white py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 tap-scale transition shadow-sm">
+                        <i class="fa-solid fa-phone text-[10px]"></i> Κλήση (${ngo.phone})
+                    </button>
+                    <button onclick="openSimulatedSms('${escapeQuotes(ngo.smsLabel)}', false)" class="bg-slate-100 hover:bg-slate-200 text-slate-800 py-2 px-3 rounded-xl text-[11px] font-bold flex items-center justify-center gap-1.5 tap-scale transition">
+                        <i class="fa-solid fa-comment-dots text-[10px] text-teal-700"></i> Μήνυμα
+                    </button>
                 </div>
             </div>
         `).join('');
@@ -339,40 +880,101 @@
         renderActionPlan();
     }
 
-    // --- 3. DYNAMIC ACTION PLAN & DOCUMENTS ---
+    function escapeQuotes(str) {
+        return str.replace(/'/g, "\\'");
+    }
+
+    // ==========================================
+    // 4. DYNAMIC ACTION PLAN (WITH DIRECT ACTIONS)
+    // ==========================================
     function renderActionPlan() {
         const steps = [];
         const docs = [];
 
+        const subtitle = document.getElementById('plan-subtitle');
+        subtitle.textContent = assessmentCompleted
+            ? (userProfile.regionConsent ? `Προσαρμοσμένο · Ευρύτερη περιοχή: ${userProfile.detectedRegion}` : 'Προσαρμοσμένο · Πανελλαδικές δομές')
+            : 'Γενικός οδηγός — ολοκληρώστε την αξιολόγηση για εξατομίκευση.';
+
         if (userProfile.danger === 'immediate') {
-            steps.push({ id: 'a1', title: 'Εγκατάσταση Panic Button (ΕΛ.ΑΣ.)', desc: 'Αθόρυβη ειδοποίηση της αστυνομίας με το πάτημα ενός κουμπιού.' });
-            steps.push({ id: 'a2', title: 'Άμεση κλήση στο 15900', desc: 'Για άμεση μεταφορά σε ξενώνα μυστικής τοποθεσίας.' });
+            steps.push({
+                id: 'a1',
+                title: 'Άμεση κλήση στη Γραμμή SOS 15900',
+                desc: 'Δωρεάν και ανώνυμη βοήθεια 24/7 για ασφαλή μεταφορά σε ξενώνα.',
+                actionLabel: 'Κλήση 15900',
+                actionFn: "openSimulatedCall('Γραμμή SOS 15900', '15900', 'Δωρεάν · Ανώνυμα · 24/7')"
+            });
+            steps.push({
+                id: 'a2',
+                title: 'Αθόρυβη ειδοποίηση (SMS 112 / Panic Button)',
+                desc: 'Αν δεν μπορείτε να μιλήσετε, στείλτε αθόρυβο μήνυμα έκτακτης ανάγκης.',
+                actionLabel: 'Αθόρυβο SMS',
+                actionFn: "openSimulatedSms('112 (Αθόρυβο SMS)', true)"
+            });
         } else {
-            steps.push({ id: 'a3', title: 'Συμβουλευτική σε ΜΚΟ', desc: 'Κλείστε ραντεβού για δωρεάν νομική και ψυχολογική στήριξη.' });
-            steps.push({ id: 'a4', title: 'Ετοιμασία Τσάντας Διαφυγής', desc: 'Κρύψτε λίγα ρούχα, κλειδιά και μετρητά στο σπίτι ενός έμπιστου φίλου.' });
+            steps.push({
+                id: 'a3',
+                title: 'Εμπιστευτική επικοινωνία με δομή υποστήριξης',
+                desc: 'Κλείστε δωρεάν συμβουλευτική για νομική ή ψυχολογική καθοδήγηση.',
+                actionLabel: 'Δες Δομές',
+                actionFn: "switchTab('ai')"
+            });
+            steps.push({
+                id: 'a4',
+                title: 'Ετοιμασία Τσάντας Διαφυγής',
+                desc: 'Φυλάξτε αντίγραφα κλειδιών, λίγα μετρητά και βασικά ρούχα σε ασφαλές σημείο ή σε έμπιστο πρόσωπο.'
+            });
         }
 
-        docs.push({ id: 'd1', title: 'Ταυτότητα / Διαβατήριο', desc: 'Πρωτότυπο και φωτογραφία στο κινητό.' });
-        docs.push({ id: 'd2', title: 'Κωδικοί Taxisnet / ΑΜΚΑ', desc: 'Απαραίτητα για πρόσβαση σε επιδόματα διαβίωσης.' });
+        if (userProfile.need === 'legal') {
+            steps.push({
+                id: 'a5',
+                title: 'Διαφύλαξη στοιχείων & νομική συμβουλή',
+                desc: 'Κρατήστε με ασφάλεια τυχόν ιατρικές βεβαιώσεις ή μηνύματα και συμβουλευτείτε δωρεάν δικηγόρο.',
+                actionLabel: 'Κέντρο Διοτίμα',
+                actionFn: "openSimulatedCall('Κέντρο Διοτίμα', '210 322 8505', 'Δωρεάν Νομική Υποστήριξη')"
+            });
+        } else if (userProfile.need === 'psych') {
+            steps.push({
+                id: 'a6',
+                title: 'Συνομιλία με εξειδικευμένο σύμβουλο (10306)',
+                desc: 'Ανώνυμη ψυχολογική στήριξη όποτε νιώσετε πίεση ή ανάγκη καθοδήγησης.',
+                actionLabel: 'Κλήση 10306',
+                actionFn: "openSimulatedCall('Γραμμή Ψυχοκοινωνικής Στήριξης', '10306', 'Δωρεάν · Ανώνυμα · 24/7')"
+            });
+        }
+
+        docs.push({ id: 'd1', title: 'Ταυτότητα / Διαβατήριο', desc: 'Πρωτότυπο και ασφαλές αντίγραφο.' });
+        docs.push({ id: 'd2', title: 'Κωδικοί Taxisnet / ΑΜΚΑ / ΑΦΜ', desc: 'Απαραίτητα για επιδόματα, νομική βοήθεια και υγειονομική περίθαλψη.' });
 
         if (userProfile.dependents === 'kids') {
-            docs.push({ id: 'd4', title: 'Πιστοποιητικά Γέννησης Παιδιών', desc: 'Για μετεγγραφή σε νέο σχολείο και εισαγωγή σε ξενώνα.' });
+            docs.push({ id: 'd4', title: 'Πιστοποιητικά Γέννησης & Βιβλιάρια Υγείας Παιδιών', desc: 'Για εισαγωγή σε ξενώνα, παιδιατρική φροντίδα και μετεγγραφή σχολείου.' });
         }
+
+        const validIds = new Set([...steps.map(s => s.id), ...docs.map(d => d.id)]);
+        checkedSteps.forEach(id => { if (!validIds.has(id)) checkedSteps.delete(id); });
 
         const renderGroup = (title, icon, items, colorClass) => `
             <div class="bg-white rounded-3xl p-4 border border-slate-200 shadow-sm">
-                <h4 class="text-xs font-black text-slate-900 mb-3 border-b pb-2"><i class="fa-solid ${icon} ${colorClass}"></i> ${title}</h4>
-                <div class="space-y-2">
+                <h4 class="text-xs font-black text-slate-900 mb-3 border-b border-slate-100 pb-2">
+                    <i class="fa-solid ${icon} ${colorClass} mr-1.5"></i>${title}
+                </h4>
+                <div class="space-y-2.5">
                     ${items.map(item => {
                         const checked = checkedSteps.has(item.id);
                         return `
                         <div onclick="togglePlanStep('${item.id}')" class="p-3 rounded-2xl border transition flex items-start gap-3 tap-scale ${checked ? 'bg-emerald-50 border-emerald-200' : 'bg-slate-50 border-slate-100'} cursor-pointer">
-                            <div class="w-5 h-5 rounded border flex items-center justify-center shrink-0 mt-0.5 ${checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300'}">
+                            <div class="w-5 h-5 rounded-md border flex items-center justify-center shrink-0 mt-0.5 transition ${checked ? 'bg-emerald-600 border-emerald-600 text-white' : 'bg-white border-slate-300'}">
                                 ${checked ? '<i class="fa-solid fa-check text-[10px]"></i>' : ''}
                             </div>
-                            <div>
+                            <div class="flex-1 min-w-0">
                                 <div class="text-xs font-bold ${checked ? 'line-through text-slate-400' : 'text-slate-900'}">${item.title}</div>
-                                <p class="text-[10px] text-slate-500 mt-1">${item.desc}</p>
+                                <p class="text-[10px] text-slate-500 mt-0.5 leading-relaxed">${item.desc}</p>
+                                ${item.actionLabel ? `
+                                    <button onclick="event.stopPropagation(); ${item.actionFn}" class="mt-2 inline-flex items-center gap-1.5 bg-teal-700 text-white text-[10px] font-bold px-2.5 py-1.5 rounded-xl tap-scale shadow-sm">
+                                        <i class="fa-solid fa-arrow-up-right-from-square text-[9px]"></i> ${item.actionLabel}
+                                    </button>
+                                ` : ''}
                             </div>
                         </div>
                         `;
@@ -381,14 +983,15 @@
             </div>
         `;
 
-        document.getElementById('plan-container').innerHTML = 
-            renderGroup('Βήματα Προστασίας', 'fa-person-running', steps, 'text-rose-500') + 
+        document.getElementById('plan-container').innerHTML =
+            renderGroup('Βήματα Προστασίας', 'fa-person-running', steps, 'text-rose-500') +
             renderGroup('Απαραίτητα Έγγραφα', 'fa-folder-open', docs, 'text-amber-500');
 
         const total = steps.length + docs.length;
         const pct = total === 0 ? 0 : Math.round((checkedSteps.size / total) * 100);
-        document.getElementById('plan-progress').textContent = `${pct}%`;
-        document.getElementById('plan-progress').className = `w-12 h-12 rounded-full border-4 flex items-center justify-center font-black text-xs shadow-sm transition-all ${pct === 100 ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : 'bg-white border-teal-200 text-teal-700'}`;
+        const progressEl = document.getElementById('plan-progress');
+        progressEl.textContent = `${pct}%`;
+        progressEl.className = `w-12 h-12 rounded-full border-4 flex items-center justify-center font-black text-xs shadow-sm transition-all ${pct === 100 ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : 'bg-white border-teal-200 text-teal-700'}`;
     }
 
     function togglePlanStep(id) {
@@ -397,7 +1000,328 @@
         renderActionPlan();
     }
 
-    // --- 4. NAVIGATION & CAMOUFLAGE (PANIC BUTTON) ---
+    // ==========================================
+    // 5. SIMULATED CALL & SILENT SMS (DEMO)
+    // ==========================================
+    function openSimulatedCall(name, number, subtitle) {
+        currentCallMeta = { name, number };
+        document.getElementById('sim-call-name').textContent = name;
+        document.getElementById('sim-call-number').textContent = number;
+        document.getElementById('sim-call-subtitle').textContent = subtitle || 'Εμπιστευτική Γραμμή';
+        document.getElementById('sim-call-status').textContent = 'Καλεί...';
+        document.getElementById('sim-call-pulse').classList.remove('hidden');
+
+        ['mute', 'speaker'].forEach(k => {
+            const btn = document.getElementById(`call-btn-${k}`).querySelector('div');
+            btn.classList.remove('bg-white', 'text-slate-900');
+            btn.classList.add('bg-white/15');
+        });
+
+        document.getElementById('sim-call-overlay').classList.remove('hidden');
+
+        clearTimeout(callTimeout);
+        clearInterval(callTimerInterval);
+        callSeconds = 0;
+
+        callTimeout = setTimeout(() => {
+            document.getElementById('sim-call-pulse').classList.add('hidden');
+            callTimerInterval = setInterval(() => {
+                callSeconds++;
+                const mins = String(Math.floor(callSeconds / 60)).padStart(2, '0');
+                const secs = String(callSeconds % 60).padStart(2, '0');
+                document.getElementById('sim-call-status').textContent = `Σε εξέλιξη (Demo) · ${mins}:${secs}`;
+            }, 1000);
+            document.getElementById('sim-call-status').textContent = 'Συνδέθηκε (Demo) · 00:00';
+        }, 1600);
+    }
+
+    function toggleCallControl(type) {
+        const circle = document.getElementById(`call-btn-${type}`).querySelector('div');
+        const active = circle.classList.contains('bg-white');
+        if (active) {
+            circle.classList.remove('bg-white', 'text-slate-900');
+            circle.classList.add('bg-white/15');
+        } else {
+            circle.classList.remove('bg-white/15');
+            circle.classList.add('bg-white', 'text-slate-900');
+        }
+    }
+
+    function closeSimulatedCall() {
+        clearTimeout(callTimeout);
+        clearInterval(callTimerInterval);
+        document.getElementById('sim-call-overlay').classList.add('hidden');
+    }
+
+    function openSimulatedSmsFromCall() {
+        const target = `${currentCallMeta.name} (${currentCallMeta.number})`;
+        const isEmergency = ['100', '112', '15900'].includes(currentCallMeta.number);
+        closeSimulatedCall();
+        openSimulatedSms(target, isEmergency);
+    }
+
+    function openSimulatedSms(targetName, isEmergency) {
+        document.getElementById('sim-sms-target').textContent = `Μήνυμα προς ${targetName}`;
+        const regText = userProfile.regionConsent && userProfile.detectedRegion
+            ? ` Ευρύτερη περιοχή: ${userProfile.detectedRegion}.`
+            : '';
+        document.getElementById('sim-sms-body').value = isEmergency
+            ? `Χρειάζομαι άμεση βοήθεια. Δεν μπορώ να μιλήσω αυτή τη στιγμή.${regText}`
+            : `Καλησπέρα, θα ήθελα εμπιστευτική ενημέρωση για υποστήριξη.${regText} Παρακαλώ επικοινωνήστε διακριτικά.`;
+        document.getElementById('sim-sms-modal').classList.remove('hidden');
+    }
+
+    function closeSimulatedSms() {
+        document.getElementById('sim-sms-modal').classList.add('hidden');
+    }
+
+    function sendSimulatedSms() {
+        closeSimulatedSms();
+        showToast('Επιτυχής προσομοίωση αποστολής · Κανένα ίχνος στο ιστορικό', 'fa-paper-plane', 'text-emerald-400');
+    }
+
+    // ==========================================
+    // 6. PRIVACY WIPE (CLEAR SESSION) & INFO MODAL
+    // ==========================================
+    function clearSession() {
+        userProfile.danger = '';
+        userProfile.dependents = '';
+        userProfile.need = '';
+        userProfile.regionConsent = false;
+        userProfile.detectedRegion = '';
+        checkedSteps.clear();
+        assessmentCompleted = false;
+        currentStep = 0;
+
+        document.getElementById('ai-empty-state').classList.remove('hidden');
+        document.getElementById('ai-results-state').classList.add('hidden');
+
+        renderTriage();
+        renderActionPlan();
+        switchTab('triage');
+        showToast('Όλες οι επιλογές διαγράφηκαν · Καμία αποθήκευση στη συσκευή', 'fa-shield-check', 'text-emerald-400');
+    }
+
+    function openInfoModal() {
+        document.getElementById('info-modal').classList.remove('hidden');
+    }
+
+    function closeInfoModal() {
+        document.getElementById('info-modal').classList.add('hidden');
+    }
+
+    function showToast(msg, iconClass = 'fa-circle-check', colorClass = 'text-emerald-400') {
+        const toast = document.getElementById('app-toast');
+        document.getElementById('app-toast-text').textContent = msg;
+        document.getElementById('app-toast-icon').className = `fa-solid ${iconClass} ${colorClass}`;
+        toast.classList.remove('hidden');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => toast.classList.add('hidden'), 3000);
+    }
+
+    // ==========================================
+    // 7. CAMOUFLAGE (COOKGREEK — LIGHT ENRICHMENT)
+    // ==========================================
+    let activeCamoCategory = 'Όλα';
+
+    const recipes = [
+        {
+            id: 'mousakas',
+            title: 'Σπιτικός Μουσακάς',
+            category: 'Παραδοσιακά',
+            featured: true,
+            time: '90 λεπτά',
+            kcal: '450 kcal',
+            level: 'Μέτριο',
+            emoji: '🍆',
+            bg: 'bg-orange-100',
+            img: 'https://images.unsplash.com/photo-1594041680534-e8c8cdebd659?w=500&h=300&fit=crop',
+            summary: 'Με αφράτη μπεσαμέλ, αρωματικό κιμά και ψητές μελιτζάνες.',
+            ingredients: ['3 μεγάλες μελιτζάνες', '500 γρ. μοσχαρίσιος κιμάς', '2 πατάτες σε φέτες', '400 γρ. ντομάτα τριμμένη', '1 λίτρο γάλα, 100 γρ. βούτυρο & 100 γρ. αλεύρι για μπεσαμέλ'],
+            steps: ['Ψήστε τις μελιτζάνες και τις πατάτες στον φούρνο με λίγο ελαιόλαδο.', 'Σιγοβράστε τον κιμά με κρεμμύδι, ντομάτα και λίγη κανέλα για 25 λεπτά.', 'Ετοιμάστε τη μπεσαμέλ, στρώστε τα υλικά στο ταψί και ψήστε στους 180°C για 45 λεπτά.']
+        },
+        {
+            id: 'lemonato',
+            title: 'Κοτόπουλο Λεμονάτο',
+            category: 'Κυρίως',
+            time: '60\'',
+            kcal: '380 kcal',
+            level: 'Εύκολο',
+            emoji: '🍋',
+            bg: 'bg-amber-100',
+            summary: 'Ζουμερό κοτόπουλο κατσαρόλας με πατάτες και ρίγανη.',
+            ingredients: ['1 κιλό κοτόπουλο σε μερίδες', '4 πατάτες κομμένες κυδωνάτες', 'Χυμός από 2 λεμόνια', 'Ελαιόλαδο, σκόρδο & ρίγανη'],
+            steps: ['Σοτάρετε το κοτόπουλο μέχρι να ροδίσει ελαφρά.', 'Προσθέστε πατάτες, νερό, αλάτι και ρίγανη και σιγοβράστε 40 λεπτά.', 'Ολοκληρώστε με τον φρέσκο χυμό λεμονιού τα τελευταία 5 λεπτά.']
+        },
+        {
+            id: 'gemista',
+            title: 'Γεμιστά Ορφανά',
+            category: 'Παραδοσιακά',
+            time: '75\'',
+            kcal: '320 kcal',
+            level: 'Παραδοσιακό',
+            emoji: '🍅',
+            bg: 'bg-emerald-100',
+            summary: 'Ντομάτες και πιπεριές με αρωματικό ρύζι, δυόσμο και μαϊντανό.',
+            ingredients: ['6 ώριμες ντομάτες & 4 πιπεριές', '250 γρ. ρύζι καρολίνα', '1 ματσάκι μαϊντανός & δυόσμος', 'Ελαιόλαδο & 1 κρεμμύδι ψιλοκομμένο'],
+            steps: ['Αδειάστε τις ντομάτες και κρατήστε τη σάρκα τους για τη γέμιση.', 'Ανακατέψτε το ρύζι με τα μυρωδικά, το κρεμμύδι και τη ντομάτα.', 'Γεμίστε τα λαχανικά και ψήστε στους 180°C για περίπου 1 ώρα.']
+        },
+        {
+            id: 'pastitsio',
+            title: 'Παστίτσιο Φούρνου',
+            category: 'Κυρίως',
+            time: '80\'',
+            kcal: '490 kcal',
+            level: 'Κλασικό',
+            emoji: '🍝',
+            bg: 'bg-rose-100',
+            summary: 'Χοντρά μακαρόνια, πλούσιος κιμάς και χρυσαφένια κρούστα.',
+            ingredients: ['500 γρ. μακαρόνια Νο 2', '500 γρ. κιμάς μοσχαρίσιος', '150 γρ. κεφαλοτύρι τριμμένο', 'Υλικά για κρεμώδη μπεσαμέλ'],
+            steps: ['Βράστε τα μακαρόνια al dente και ανακατέψτε με λίγο τυρί.', 'Μαγειρέψτε τον κιμά με μπαχάρι και ντομάτα.', 'Στρώστε μακαρόνια, κιμά, μπεσαμέλ και ψήστε μέχρι να ροδίσει.']
+        },
+        {
+            id: 'horiatiki',
+            title: 'Χωριάτικη Σαλάτα',
+            category: 'Γρήγορα',
+            time: '10\'',
+            kcal: '260 kcal',
+            level: 'Πολύ εύκολο',
+            emoji: '🥗',
+            bg: 'bg-lime-100',
+            summary: 'Δροσερή σαλάτα με φέτα ΠΟΠ, ελιές Καλαμών και παρθένο ελαιόλαδο.',
+            ingredients: ['3 ντομάτες & 1 αγγούρι', '1 πράσινη πιπεριά & 1/2 κρεμμύδι', '150 γρ. φέτα', 'Ελιές, κάπαρη, ρίγανη & ελαιόλαδο'],
+            steps: ['Κόψτε τα λαχανικά σε χοντρά κομμάτια σε βαθύ μπολ.', 'Προσθέστε ελιές, κάπαρη και τη φέτα από πάνω.', 'Περιχύστε με ελαιόλαδο και πασπαλίστε με ρίγανη.']
+        },
+        {
+            id: 'fasolada',
+            title: 'Παραδοσιακή Φασολάδα',
+            category: 'Παραδοσιακά',
+            time: '65\'',
+            kcal: '340 kcal',
+            level: 'Θρεπτικό',
+            emoji: '🍲',
+            bg: 'bg-orange-100',
+            summary: 'Χυλωμένη φασολάδα με καρότο, σέλινο και φρέσκια ντομάτα.',
+            ingredients: ['500 γρ. φασόλια μέτρια (μουλιασμένα)', '2 καρότα & 2 κλωνάρια σέλινο', '1 κρεμμύδι & 2 κ.σ. πελτέ ντομάτας', 'Ελαιόλαδο, αλάτι & πιπέρι'],
+            steps: ['Πάρτε μια πρώτη βράση στα φασόλια και στραγγίστε τα.', 'Βράστε σε φρέσκο νερό με κρεμμύδι, καρότο, σέλινο και ντομάτα.', 'Μόλις μαλακώσουν, προσθέστε το ελαιόλαδο και αφήστε να χυλώσει.']
+        }
+    ];
+
+    function setCamoCategory(cat) {
+        activeCamoCategory = cat;
+        renderCamoRecipes();
+    }
+
+    function renderCamoRecipes() {
+        const searchVal = (document.getElementById('camo-search-input').value || '').trim().toLowerCase();
+        const cats = ['Όλα', 'Κυρίως', 'Παραδοσιακά', 'Γρήγορα'];
+
+        document.getElementById('camo-categories').innerHTML = cats.map(cat => {
+            const active = activeCamoCategory === cat;
+            return `
+                <button onclick="setCamoCategory('${cat}')" class="px-3 py-1.5 rounded-full text-[11px] font-bold whitespace-nowrap tap-scale transition ${active ? 'bg-orange-500 text-white shadow-sm' : 'bg-white border border-slate-200 text-slate-600'}">
+                    ${cat}
+                </button>
+            `;
+        }).join('');
+
+        const filtered = recipes.filter(r => {
+            const matchesCat = activeCamoCategory === 'Όλα' || r.category === activeCamoCategory;
+            const matchesSearch = !searchVal || r.title.toLowerCase().includes(searchVal) || r.summary.toLowerCase().includes(searchVal);
+            return matchesCat && matchesSearch;
+        });
+
+        const featured = filtered.find(r => r.featured) || null;
+        const gridItems = featured ? filtered.filter(r => r.id !== featured.id) : filtered;
+
+        const featContainer = document.getElementById('camo-featured-container');
+        if (featured && !searchVal) {
+            featContainer.innerHTML = `
+                <div onclick="openCamoRecipe('${featured.id}')" class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm cursor-pointer tap-scale transition">
+                    <img src="${featured.img}" onerror="this.style.display='none'" class="h-36 w-full object-cover" alt="${featured.title}">
+                    <div class="p-4">
+                        <span class="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-1 rounded-md">⭐ Συνταγή της Ημέρας</span>
+                        <h3 class="text-sm font-black mt-2 text-slate-900">${featured.title}</h3>
+                        <p class="text-xs text-slate-500 mt-1">${featured.summary}</p>
+                        <div class="flex items-center justify-between mt-3">
+                            <div class="flex items-center gap-3 text-[10px] font-bold text-slate-400">
+                                <span><i class="fa-regular fa-clock"></i> ${featured.time}</span>
+                                <span><i class="fa-solid fa-fire"></i> ${featured.kcal}</span>
+                            </div>
+                            <span class="text-[10px] font-bold text-orange-600">Δες συνταγή →</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        } else {
+            featContainer.innerHTML = '';
+        }
+
+        const gridContainer = document.getElementById('camo-grid-container');
+        if (gridItems.length === 0 && !featured) {
+            gridContainer.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-400">Δεν βρέθηκαν συνταγές για «${searchVal}».</div>`;
+        } else {
+            const listToRender = (featured && !searchVal) ? gridItems : filtered;
+            gridContainer.innerHTML = listToRender.map(r => `
+                <div onclick="openCamoRecipe('${r.id}')" class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm flex flex-col cursor-pointer tap-scale transition">
+                    <div class="h-20 ${r.bg} flex items-center justify-center text-3xl">${r.emoji}</div>
+                    <div class="p-2.5 flex-1 flex flex-col justify-between">
+                        <h4 class="text-xs font-bold text-slate-900 leading-snug">${r.title}</h4>
+                        <p class="text-[9px] text-slate-500 mt-1">⏱️ ${r.time} • ${r.level}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+    }
+
+    function openCamoRecipe(id) {
+        const r = recipes.find(x => x.id === id);
+        if (!r) return;
+        document.getElementById('camo-list-view').classList.add('hidden');
+        const detail = document.getElementById('camo-detail-view');
+        detail.classList.remove('hidden');
+        detail.innerHTML = `
+            <button onclick="closeCamoRecipe()" class="text-xs font-bold text-orange-600 flex items-center gap-1.5 tap-scale">
+                <i class="fa-solid fa-arrow-left"></i> Πίσω στις συνταγές
+            </button>
+            <div class="bg-white rounded-3xl border border-slate-200 overflow-hidden shadow-sm">
+                ${r.img ? `<img src="${r.img}" onerror="this.style.display='none'" class="h-40 w-full object-cover" alt="${r.title}">` : `<div class="h-28 ${r.bg} flex items-center justify-center text-5xl">${r.emoji}</div>`}
+                <div class="p-4 space-y-3">
+                    <div>
+                        <span class="text-[10px] font-bold text-orange-600 bg-orange-100 px-2 py-0.5 rounded-md">${r.category}</span>
+                        <h3 class="text-base font-black text-slate-900 mt-1.5">${r.title}</h3>
+                        <p class="text-xs text-slate-500 mt-0.5">${r.summary}</p>
+                    </div>
+                    <div class="flex items-center gap-4 text-[11px] font-bold text-slate-500 border-y border-slate-100 py-2">
+                        <span><i class="fa-regular fa-clock text-orange-500 mr-1"></i>${r.time}</span>
+                        <span><i class="fa-solid fa-fire text-orange-500 mr-1"></i>${r.kcal}</span>
+                        <span><i class="fa-solid fa-utensils text-orange-500 mr-1"></i>${r.level}</span>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-900 mb-1.5">Υλικά</h4>
+                        <ul class="space-y-1 text-xs text-slate-600 list-disc pl-4">
+                            ${r.ingredients.map(i => `<li>${i}</li>`).join('')}
+                        </ul>
+                    </div>
+                    <div>
+                        <h4 class="text-xs font-black text-slate-900 mb-1.5">Εκτέλεση</h4>
+                        <ol class="space-y-1.5 text-xs text-slate-600 list-decimal pl-4">
+                            ${r.steps.map(s => `<li>${s}</li>`).join('')}
+                        </ol>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+
+    function closeCamoRecipe() {
+        document.getElementById('camo-detail-view').classList.add('hidden');
+        document.getElementById('camo-list-view').classList.remove('hidden');
+    }
+
+    // ==========================================
+    // 8. NAVIGATION & CAMOUFLAGE TOGGLE
+    // ==========================================
     function switchTab(tabId) {
         ['triage', 'ai', 'plan'].forEach(t => {
             document.getElementById(`tab-${t}`).classList.add('hidden');
@@ -407,17 +1331,23 @@
         document.getElementById(`tab-${tabId}`).classList.remove('hidden');
         document.getElementById(`nav-btn-${tabId}`).classList.remove('text-slate-400');
         document.getElementById(`nav-btn-${tabId}`).classList.add('text-teal-700');
+        document.getElementById('native-viewport').scrollTop = 0;
     }
 
     function toggleCamouflage(force) {
         const camo = document.getElementById('tab-camouflage');
         const header = document.getElementById('native-app-header');
         const nav = document.getElementById('native-tab-bar');
-        
+
         if (force) {
+            closeSimulatedCall();
+            closeSimulatedSms();
+            closeInfoModal();
+            closeCamoRecipe();
             camo.classList.remove('hidden');
             header.classList.add('hidden');
             nav.classList.add('hidden');
+            document.getElementById('native-viewport').scrollTop = 0;
         } else {
             camo.classList.add('hidden');
             header.classList.remove('hidden');
@@ -425,8 +1355,31 @@
         }
     }
 
-    window.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleCamouflage(true); });
-    window.onload = () => { renderTriage(); renderActionPlan(); };
+    // Support both Desktop Double-Click AND Mobile Double-Tap on CookGreek Logo
+    function initSecretReturnTrigger() {
+        const trigger = document.getElementById('cookgreek-logo-trigger');
+        let lastTap = 0;
+        trigger.addEventListener('dblclick', () => toggleCamouflage(false));
+        trigger.addEventListener('touchend', (e) => {
+            const now = Date.now();
+            if (now - lastTap < 350 && now - lastTap > 0) {
+                e.preventDefault();
+                toggleCamouflage(false);
+            }
+            lastTap = now;
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') toggleCamouflage(true);
+    });
+
+    window.onload = () => {
+        initSecretReturnTrigger();
+        renderTriage();
+        renderActionPlan();
+        renderCamoRecipes();
+    };
 </script>
 </body>
 </html>
